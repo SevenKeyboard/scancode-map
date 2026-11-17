@@ -7,7 +7,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <IsAotCompatible>true</IsAotCompatible>
     <OnRegKeyLocalNotifyProjectPath Condition="'$(OnRegKeyLocalNotifyProjectPath)' == ''">$(MSBuildThisFileDirectory)../../../../on-reg-key-local-notify/main-cs/src/SevenKeyboard.OnRegKeyLocalNotify/SevenKeyboard.OnRegKeyLocalNotify.csproj</OnRegKeyLocalNotifyProjectPath>
-    <LibraryBuildTargetsPath Condition="'$(LibraryBuildTargetsPath)' == ''">$(MSBuildThisFileDirectory)../../../../library-build/main-cs/CheckLibraryVersions.targets</LibraryBuildTargetsPath>
+    <LibraryBuildTargetsPath Condition="'$(LibraryBuildTargetsPath)' == ''">$(MSBuildThisFileDirectory)../../build/CheckLibraryVersions.targets</LibraryBuildTargetsPath>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="$(OnRegKeyLocalNotifyProjectPath)" MinimumVersion="2.0.0" />

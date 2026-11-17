@@ -37,6 +37,8 @@ end affected subscriptions, and later subscriptions retry. Missing/recreated
 keys recover automatically. Last removal stops watching. Do not wait for
 `Completion` inside a callback.
 
-Requires external OnRegKeyLocalNotify 2.0.0+ (2.x) and library-build's version
-checker. Override `OnRegKeyLocalNotifyProjectPath` and
-`LibraryBuildTargetsPath` for other layouts. [Tests and build commands](tests/README.md).
+Keep `scancode-map/main-cs` and `on-reg-key-local-notify/main-cs` under a common
+parent. The bundled
+`build/CheckLibraryVersions.targets` checks for OnRegKeyLocalNotify 2.x,
+at least 2.0.0. Override `OnRegKeyLocalNotifyProjectPath` for another layout.
+See [tests and build commands](tests/README.md).
