@@ -18,13 +18,13 @@ public static class ScancodeMap
     /// <summary>Reads raw REG_BINARY data. Absence succeeds with null; read/type failure returns false and null.</summary>
     public static bool TryRead(out byte[]? data) => Store.TryRead(out data);
 
-    /// <summary>Writes bytes unchanged, creating a missing key path as AHK RegWrite does. Returns false on failure.</summary>
+    /// <summary>Writes bytes unchanged, creating a missing key path. Returns false on failure.</summary>
     public static bool Write(byte[] data) => Store.Write(data);
 
     /// <summary>Deletes the value. Returns false on failure or a missing key/value.</summary>
     public static bool Delete() => Store.Delete();
 
-    /// <summary>Splits raw data; null or empty input reads the registry, matching AHK.</summary>
+    /// <summary>Splits raw data; null or empty input reads the registry.</summary>
     /// <remarks>Includes headers, terminators and a shorter remainder, without interpreting mappings.
     /// Absence succeeds with empty chunks; a read/type error returns false and empty chunks.</remarks>
     public static bool TryGetList(out byte[][] chunks, byte[]? data = null) => Store.TryGetList(out chunks, data);

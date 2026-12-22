@@ -27,7 +27,7 @@ never create keys.
 
 `TryGetList(out byte[][] chunks, byte[]? data = null)` returns raw four-byte
 chunks including headers, terminators and any remainder. Null/empty input reads
-the registry, as in AHK. Absence succeeds with empty chunks; read/type errors
+the registry. Absence succeeds with empty chunks; read/type errors
 return false with empty chunks.
 
 Subscriptions share one watch, with no initial callback. The same delegate
