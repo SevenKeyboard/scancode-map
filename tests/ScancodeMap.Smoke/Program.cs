@@ -20,6 +20,7 @@ internal static class Program
                 Console.WriteLine("AHK comparison omitted; use Run.ps1 to include it.");
             Ordering();
             CapturedBatch();
+            DispatchContext();
             CallbackFailures();
             WatchFailures();
             ReentrantAndDispose();
@@ -192,6 +193,21 @@ internal static class Program
         Until(() => calls.Count == 2);
         Check(string.Join("", calls) == "BA", "Replacement did not change the next batch.");
         Console.WriteLine("PASS: captured batches survive replacement; old Dispose waits without removing replacement.");
+    }
+
+    private static void DispatchContext()
+    {
+        var factory = new FakeFactory();
+        using var owner = new ChangeSubscriptions(factory.Start);
+        var ambient = new AsyncLocal<string?>();
+        string? observed = "no callback";
+        using var subscription = owner.Subscribe(() => { observed = ambient.Value; return false; });
+        ambient.Value = "watch thread";
+        try { factory.Last!.Pulse(); }
+        finally { ambient.Value = null; }
+        subscription.Dispose();
+        Await(subscription.Completion);
+        Check(observed is null, "Watch thread context leaked into shared dispatch.");
     }
 
     private static void CallbackFailures()

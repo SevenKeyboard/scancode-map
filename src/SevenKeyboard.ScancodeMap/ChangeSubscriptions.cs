@@ -104,7 +104,9 @@ internal sealed class ChangeSubscriptions(Func<Action, IRegistryWatch> startWatc
             if (_draining)
                 return;
             _draining = true;
-            ThreadPool.QueueUserWorkItem(_ => Drain());
+            // A watcher context handler could call Dispose before Drain records the dispatch
+            // thread, then wait on the very batch this work item must complete.
+            ThreadPool.UnsafeQueueUserWorkItem(static owner => owner.Drain(), this, preferLocal: false);
         }
     }
 

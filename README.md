@@ -30,7 +30,8 @@ chunks including headers, terminators and any remainder. Null/empty input reads
 the registry. Absence succeeds with empty chunks; read/type errors
 return false with empty chunks.
 
-Subscriptions share one watch, with no initial callback. The same delegate
+Subscriptions share one watch, with no initial callback. The callback queue
+does not inherit the watch thread's execution context. The same delegate
 object replaces/repositions its subscription; `prepend: true` places it first.
 `Completion` faults only that subscriber on callback exceptions; watch failures
 end affected subscriptions, and later subscriptions retry. Missing/recreated
