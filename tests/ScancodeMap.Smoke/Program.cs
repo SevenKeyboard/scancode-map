@@ -241,6 +241,17 @@ internal static class Program
         factory.Last!.Pulse();
         Until(() => Volatile.Read(ref calls) == 1);
         Check(!retry.Completion.IsCompleted, "Old completion ended a replacement watch.");
+
+        using var sibling = owner.Subscribe(() => false);
+        factory.Last.Fail(expected);
+        retry.Dispose();
+        Fault(retry.Completion, expected);
+        Fault(sibling.Completion, expected);
+
+        using var final = owner.Subscribe(() => false);
+        factory.Last!.Fail(expected);
+        owner.Dispose();
+        Fault(final.Completion, expected);
         Console.WriteLine("PASS: startup/terminal failure faults affected subscribers, later subscriptions retry.");
     }
 

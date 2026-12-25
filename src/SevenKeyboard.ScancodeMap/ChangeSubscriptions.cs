@@ -19,9 +19,7 @@ internal sealed class ChangeSubscriptions(Func<Action, IRegistryWatch> startWatc
         lock (_gate)
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
-            // A new subscription must not attach to a watch whose terminal observer is still queued.
-            if (_watch?.Handle?.Completion.IsCompleted == true)
-                EndWatch(_watch, WatchFailure(_watch.Handle.Completion));
+            EndCompletedWatch();
 
             Subscription? previous = _subscriptions.Find(item => ReferenceEquals(item.Callback, callback));
             if (previous is not null)
@@ -64,6 +62,14 @@ internal sealed class ChangeSubscriptions(Func<Action, IRegistryWatch> startWatc
         }
         lock (_gate)
             EndWatch(session, failure);
+    }
+
+    private void EndCompletedWatch()
+    {
+        // The async observer can still be queued when a caller subscribes or disposes.
+        // Account for an already terminal watch before changing its subscriber list.
+        if (_watch?.Handle?.Completion is { IsCompleted: true } completion)
+            EndWatch(_watch, WatchFailure(completion));
     }
 
     private static Exception WatchFailure(Task completion)
@@ -155,6 +161,7 @@ internal sealed class ChangeSubscriptions(Func<Action, IRegistryWatch> startWatc
         bool wait;
         lock (_gate)
         {
+            EndCompletedWatch();
             Detach(subscription);
             stop = TakeUnusedWatch();
             wait = Environment.CurrentManagedThreadId != _dispatchThreadId;
@@ -186,6 +193,7 @@ internal sealed class ChangeSubscriptions(Func<Action, IRegistryWatch> startWatc
         lock (_gate)
         {
             _disposed = true;
+            EndCompletedWatch();
             foreach (Subscription subscription in _subscriptions.ToArray())
                 Detach(subscription);
             stop = TakeUnusedWatch();
